@@ -1,9 +1,9 @@
+use super::http::{Methd, Request, Response, StatCod};
 use super::serv::Handler;
-use super::http::{Request, Response, StatCod, Methd};
 use std::fs;
 
 pub struct WebHandler {
-    pubpath: String
+    pubpath: String,
 }
 
 impl WebHandler {
@@ -18,7 +18,7 @@ impl WebHandler {
             Ok(path) => {
                 if path.starts_with(&self.pubpath) {
                     fs::read_to_string(path).ok()
-                }else{
+                } else {
                     println!("Dir Traversal Attack Attempt: {}", filepath);
                     None
                 }
@@ -29,7 +29,7 @@ impl WebHandler {
 }
 
 impl Handler for WebHandler {
-    fn handreq(&mut self, request: &Request) -> Response {
+    fn handreq(&self, request: &Request) -> Response {
         match request.methd() {
             Methd::GET => match request.path() {
                 "/" => Response::new(StatCod::Ok, self.readfile("index.html")),
